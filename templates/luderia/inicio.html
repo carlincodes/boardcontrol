@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}BoardControl — salão{% endblock %}
+
+{% block content %}
+<p class="nota">
+  Este é o primeiro corte: o catálogo e as mesas já podem ser consultados.
+  Sessão, empréstimo e as recusas da proposta ainda não estão no sistema.
+  O monitor cadastra pelo <a href="{% url 'admin:index' %}">admin</a>.
+</p>
+
+<section>
+  <h2>Jogos do acervo</h2>
+  <ul>
+    {% for jogo in jogos %}
+      <li>
+        {{ jogo.nome }} — {{ jogo.minimo_jogadores }} a {{ jogo.maximo_jogadores }} jogadores,
+        {{ jogo.quantidade_copias }} cópia{{ jogo.quantidade_copias|pluralize:"s" }},
+        idade {{ jogo.idade_minima }}+
+        {% if jogo.em_manutencao %}(em manutenção){% endif %}
+      </li>
+    {% empty %}
+      <li>Nenhum jogo cadastrado.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Mesas do salão</h2>
+  <ul>
+    {% for mesa in mesas %}
+      <li>Mesa {{ mesa.numero }} — {{ mesa.capacidade }} cadeira{{ mesa.capacidade|pluralize:"s" }}</li>
+    {% empty %}
+      <li>Nenhuma mesa cadastrada.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

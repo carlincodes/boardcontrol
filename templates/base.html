@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BoardControl{% endblock %}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --felt: #1f4d3a;
+      --ink: #1c1917;
+      --paper: #f6f1e7;
+      --card: #fffdf8;
+      --line: #e4d8c4;
+    }
+    body {
+      margin: 0;
+      font-family: Georgia, "Iowan Old Style", serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    header {
+      background: var(--felt);
+      color: #f6f1e7;
+      padding: 1.25rem 1.5rem;
+    }
+    header p, a, li, .nota {
+      font-family: "Segoe UI", sans-serif;
+    }
+    header a { color: inherit; }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    h1 { font-size: 1.6rem; margin: 0; }
+    header p { margin: 0.35rem 0 0; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+    h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
+    ul { margin: 0; padding-left: 1.1rem; }
+    li { margin: 0.35rem 0; }
+    .nota { color: #57534e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BoardControl</h1>
+    <p>Ocupação das mesas e empréstimo do acervo da luderia.</p>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

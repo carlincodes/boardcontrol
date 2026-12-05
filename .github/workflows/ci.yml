@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  esteira:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instala o uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Instala o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sincroniza o ambiente travado
+        run: uv sync --locked
+
+      - name: Roda a esteira
+        uses: pre-commit/action@v3.0.1
+
+      - name: Valida as mensagens de commit
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/validar_commits.sh
+
+      - name: Roda os testes e gera a cobertura
+        run: |
+          uv run coverage run manage.py test --shuffle
+          uv run coverage report
+          uv run coverage xml
+
+      - name: Publica a cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage.xml

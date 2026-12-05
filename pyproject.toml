@@ -1,0 +1,43 @@
+[project]
+name = "boardcontrol"
+version = "0.1.0"
+description = "Gerencia a ocupação de mesas e o empréstimo de jogos de tabuleiro de uma luderia."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<6",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.6",
+    "pre-commit>=4",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "manage.py",
+    "*/settings*",
+    "*/wsgi.py",
+    "*/asgi.py",
+    "*/venv/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true

@@ -1,0 +1,67 @@
+from django.core.exceptions import ValidationError
+from django.test import SimpleTestCase
+
+from luderia.models import Jogo, Mesa
+
+
+class JogoCleanTests(SimpleTestCase):
+    def test_aceita_faixa_coerente(self):
+        jogo = self._jogo()
+        jogo.clean()
+
+    def test_recusa_minimo_zero(self):
+        jogo = self._jogo(minimo_jogadores=0)
+        with self.assertRaises(ValidationError) as contexto:
+            jogo.clean()
+        self.assertIn("minimo_jogadores", contexto.exception.message_dict)
+
+    def test_recusa_maximo_zero(self):
+        jogo = self._jogo(maximo_jogadores=0)
+        with self.assertRaises(ValidationError) as contexto:
+            jogo.clean()
+        self.assertIn("maximo_jogadores", contexto.exception.message_dict)
+
+    def test_recusa_maximo_menor_que_o_minimo(self):
+        jogo = self._jogo(minimo_jogadores=4, maximo_jogadores=2)
+        with self.assertRaises(ValidationError) as contexto:
+            jogo.clean()
+        self.assertIn("maximo_jogadores", contexto.exception.message_dict)
+
+    def test_recusa_acervo_sem_copia(self):
+        jogo = self._jogo(quantidade_copias=0)
+        with self.assertRaises(ValidationError) as contexto:
+            jogo.clean()
+        self.assertIn("quantidade_copias", contexto.exception.message_dict)
+
+    def test_nome_aparece_na_representacao(self):
+        self.assertEqual(str(self._jogo()), "Catan")
+
+    def _jogo(self, **ajustes):
+        dados = {
+            "nome": "Catan",
+            "minimo_jogadores": 3,
+            "maximo_jogadores": 4,
+            "idade_minima": 10,
+            "quantidade_copias": 2,
+        }
+        dados.update(ajustes)
+        return Jogo(**dados)
+
+
+class MesaCleanTests(SimpleTestCase):
+    def test_aceita_mesa_com_cadeiras(self):
+        mesa = Mesa(numero=1, capacidade=4)
+        mesa.clean()
+        self.assertEqual(str(mesa), "Mesa 1")
+
+    def test_recusa_numero_zero(self):
+        mesa = Mesa(numero=0, capacidade=4)
+        with self.assertRaises(ValidationError) as contexto:
+            mesa.clean()
+        self.assertIn("numero", contexto.exception.message_dict)
+
+    def test_recusa_mesa_sem_cadeira(self):
+        mesa = Mesa(numero=1, capacidade=0)
+        with self.assertRaises(ValidationError) as contexto:
+            mesa.clean()
+        self.assertIn("capacidade", contexto.exception.message_dict)
