@@ -3,7 +3,7 @@ from django.db import models
 
 
 class Jogo(models.Model):
-    """Título do acervo. Sessão e empréstimo ainda não existem neste corte."""
+    """Título do acervo. O empréstimo ainda não existe neste corte."""
 
     nome = models.CharField("nome", max_length=120)
     minimo_jogadores = models.PositiveIntegerField("mínimo de jogadores")
@@ -81,3 +81,33 @@ class Mesa(models.Model):
             erros["capacidade"] = "A mesa precisa ter ao menos uma cadeira."
         if erros:
             raise ValidationError(erros)
+
+
+class Sessao(models.Model):
+    """Grupo atendido em uma mesa do salão."""
+
+    mesa = models.ForeignKey(
+        Mesa,
+        on_delete=models.PROTECT,
+        related_name="sessoes",
+        verbose_name="mesa",
+    )
+    responsavel = models.CharField("jogador responsável", max_length=120)
+    quantidade_pessoas = models.PositiveIntegerField("quantidade de pessoas")
+    aberta_em = models.DateTimeField("aberta em", auto_now_add=True)
+    encerrada_em = models.DateTimeField("encerrada em", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-aberta_em"]
+        verbose_name = "sessão"
+        verbose_name_plural = "sessões"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["mesa"],
+                condition=models.Q(encerrada_em__isnull=True),
+                name="sessao_unica_aberta_por_mesa",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Sessão da Mesa {self.mesa.numero}"
