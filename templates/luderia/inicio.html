@@ -8,6 +8,23 @@
 </p>
 
 <section>
+  <h2>Filtrar catálogo</h2>
+  <form method="get">
+    <label for="{{ filtros.participantes.id_for_label }}">{{ filtros.participantes.label }}</label>
+    {{ filtros.participantes }}
+    {% for erro in filtros.participantes.errors %}
+      <p class="erro">{{ erro }}</p>
+    {% endfor %}
+    <label for="{{ filtros.disponibilidade.id_for_label }}">{{ filtros.disponibilidade.label }}</label>
+    {{ filtros.disponibilidade }}
+    {% for erro in filtros.disponibilidade.errors %}
+      <p class="erro">{{ erro }}</p>
+    {% endfor %}
+    <button type="submit">Filtrar</button>
+  </form>
+</section>
+
+<section>
   <h2>Jogos do acervo</h2>
   <ul>
     {% for jogo in jogos %}

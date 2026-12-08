@@ -3,11 +3,28 @@ from django.db.models import Prefetch
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
-from luderia.forms import JogoForm, MesaForm, SessaoForm
+from luderia.forms import FiltroCatalogoForm, JogoForm, MesaForm, SessaoForm
 from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 
 def inicio(request):
+    dados_filtro = request.GET.copy()
+    dados_filtro.setdefault("disponibilidade", "todos")
+    filtros = FiltroCatalogoForm(dados_filtro)
+    jogos = Jogo.objects.all()
+    if filtros.is_valid():
+        participantes = filtros.cleaned_data["participantes"]
+        disponibilidade = filtros.cleaned_data["disponibilidade"]
+        if participantes:
+            jogos = jogos.filter(
+                minimo_jogadores__lte=participantes,
+                maximo_jogadores__gte=participantes,
+            )
+        if disponibilidade == "disponiveis":
+            jogos = [jogo for jogo in jogos if jogo.copias_disponiveis > 0]
+        elif disponibilidade == "indisponiveis":
+            jogos = [jogo for jogo in jogos if jogo.copias_disponiveis == 0]
+
     sessoes_abertas = (
         Sessao.objects.filter(encerrada_em__isnull=True)
         .select_related("mesa")
@@ -27,7 +44,8 @@ def inicio(request):
         for mesa in Mesa.objects.all()
     ]
     contexto = {
-        "jogos": Jogo.objects.all(),
+        "jogos": jogos,
+        "filtros": filtros,
         "ocupacao": ocupacao,
     }
     return render(request, "luderia/inicio.html", contexto)

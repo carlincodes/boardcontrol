@@ -43,3 +43,27 @@ class PaginaInicialTests(TestCase):
         self.assertContains(resposta, "livre")
         self.assertContains(resposta, "Catan")
         self.assertContains(resposta, "1 de 2 cópias disponíveis")
+
+    def test_filtra_jogos_por_participantes_e_disponibilidade(self):
+        call_command("preparar_dados")
+
+        resposta = self.client.get(
+            reverse("inicio"),
+            {"participantes": 4, "disponibilidade": "disponiveis"},
+        )
+
+        self.assertContains(resposta, "Catan")
+        self.assertContains(resposta, "Dixit")
+        self.assertNotContains(resposta, "Xadrez")
+        self.assertNotContains(resposta, "Carcassonne")
+
+    def test_filtra_jogos_sem_copias_disponiveis(self):
+        call_command("preparar_dados")
+
+        resposta = self.client.get(
+            reverse("inicio"),
+            {"disponibilidade": "indisponiveis"},
+        )
+
+        self.assertContains(resposta, "Carcassonne")
+        self.assertNotContains(resposta, "Catan")

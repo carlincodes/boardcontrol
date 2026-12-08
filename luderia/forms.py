@@ -3,6 +3,25 @@ from django import forms
 from luderia.models import Jogo, Mesa, Sessao
 
 
+class FiltroCatalogoForm(forms.Form):
+    DISPONIBILIDADE_CHOICES = (
+        ("todos", "Todos os jogos"),
+        ("disponiveis", "Disponíveis"),
+        ("indisponiveis", "Indisponíveis"),
+    )
+
+    participantes = forms.IntegerField(
+        label="Número de participantes",
+        required=False,
+        min_value=1,
+    )
+    disponibilidade = forms.ChoiceField(
+        label="Disponibilidade",
+        choices=DISPONIBILIDADE_CHOICES,
+        required=False,
+    )
+
+
 class JogoForm(forms.ModelForm):
     class Meta:
         model = Jogo
