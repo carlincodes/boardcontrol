@@ -1,7 +1,7 @@
 from django.core.management import call_command
 from django.test import TestCase
 
-from luderia.models import Jogo
+from luderia.models import Jogo, Mesa, Sessao
 
 
 class AdminPorPapelTests(TestCase):
@@ -21,3 +21,55 @@ class AdminPorPapelTests(TestCase):
         self.assertEqual(resposta.status_code, 302)
         self.assertIn("/admin/login/", resposta.url)
         self.assertEqual(Jogo.objects.count(), 4)
+
+    def test_monitor_cadastra_sessao_pelo_admin(self):
+        self.assertTrue(self.client.login(username="monitor", password="monitor123"))
+
+        resposta = self.client.post(
+            "/admin/luderia/sessao/add/",
+            {
+                "mesa": Mesa.objects.get(numero=1).pk,
+                "responsavel": "Ana",
+                "quantidade_pessoas": 3,
+                "_save": "Salvar",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(Sessao.objects.count(), 1)
+
+    def test_admin_recusa_sessao_acima_da_capacidade(self):
+        self.assertTrue(self.client.login(username="monitor", password="monitor123"))
+
+        resposta = self.client.post(
+            "/admin/luderia/sessao/add/",
+            {
+                "mesa": Mesa.objects.get(numero=3).pk,
+                "responsavel": "Ana",
+                "quantidade_pessoas": 3,
+                "_save": "Salvar",
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(Sessao.objects.count(), 0)
+
+    def test_monitor_encerra_sessao_pelo_admin(self):
+        self.assertTrue(self.client.login(username="monitor", password="monitor123"))
+        sessao = Sessao.objects.create(
+            mesa=Mesa.objects.get(numero=1),
+            responsavel="Ana",
+            quantidade_pessoas=3,
+        )
+
+        resposta = self.client.post(
+            "/admin/luderia/sessao/",
+            {
+                "action": "encerrar_sessoes",
+                "_selected_action": [sessao.pk],
+            },
+        )
+
+        self.assertEqual(resposta.status_code, 302)
+        sessao.refresh_from_db()
+        self.assertIsNotNone(sessao.encerrada_em)

@@ -1,6 +1,5 @@
 from django.db import IntegrityError, transaction
 from django.test import TestCase
-from django.utils import timezone
 
 from luderia.models import Mesa, Sessao
 
@@ -38,8 +37,7 @@ class SessaoPorMesaTests(TestCase):
             responsavel="Ana",
             quantidade_pessoas=3,
         )
-        sessao.encerrada_em = timezone.now()
-        sessao.save(update_fields=["encerrada_em"])
+        sessao.encerrar()
 
         nova_sessao = Sessao.objects.create(
             mesa=self.mesa,
@@ -48,3 +46,4 @@ class SessaoPorMesaTests(TestCase):
         )
 
         self.assertIsNone(nova_sessao.encerrada_em)
+        self.assertIsNotNone(sessao.encerrada_em)

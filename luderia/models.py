@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Jogo(models.Model):
@@ -107,7 +108,27 @@ class Sessao(models.Model):
                 condition=models.Q(encerrada_em__isnull=True),
                 name="sessao_unica_aberta_por_mesa",
             ),
+            models.CheckConstraint(
+                condition=models.Q(quantidade_pessoas__gte=1),
+                name="sessao_tem_ao_menos_uma_pessoa",
+            ),
         ]
 
     def __str__(self):
         return f"Sessão da Mesa {self.mesa.numero}"
+
+    def clean(self):
+        erros = {}
+        if self.quantidade_pessoas < 1:
+            erros["quantidade_pessoas"] = "O grupo precisa ter ao menos uma pessoa."
+        elif self.mesa_id and self.quantidade_pessoas > self.mesa.capacidade:
+            erros["quantidade_pessoas"] = (
+                "A quantidade de pessoas excede a capacidade da mesa."
+            )
+        if erros:
+            raise ValidationError(erros)
+
+    def encerrar(self):
+        if self.encerrada_em is None:
+            self.encerrada_em = timezone.now()
+            self.save(update_fields=["encerrada_em"])

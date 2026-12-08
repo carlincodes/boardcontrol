@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase
 
-from luderia.models import Jogo, Mesa
+from luderia.models import Jogo, Mesa, Sessao
 
 
 class JogoCleanTests(SimpleTestCase):
@@ -65,3 +65,30 @@ class MesaCleanTests(SimpleTestCase):
         with self.assertRaises(ValidationError) as contexto:
             mesa.clean()
         self.assertIn("capacidade", contexto.exception.message_dict)
+
+
+class SessaoCleanTests(SimpleTestCase):
+    def test_aceita_grupo_dentro_da_capacidade(self):
+        sessao = self._sessao(quantidade_pessoas=4)
+        sessao.clean()
+
+    def test_recusa_grupo_acima_da_capacidade(self):
+        sessao = self._sessao(quantidade_pessoas=5)
+        with self.assertRaises(ValidationError) as contexto:
+            sessao.clean()
+        self.assertIn("quantidade_pessoas", contexto.exception.message_dict)
+
+    def test_recusa_grupo_sem_pessoas(self):
+        sessao = self._sessao(quantidade_pessoas=0)
+        with self.assertRaises(ValidationError) as contexto:
+            sessao.clean()
+        self.assertIn("quantidade_pessoas", contexto.exception.message_dict)
+
+    def _sessao(self, **ajustes):
+        dados = {
+            "mesa": Mesa(numero=1, capacidade=4),
+            "responsavel": "Ana",
+            "quantidade_pessoas": 3,
+        }
+        dados.update(ajustes)
+        return Sessao(**dados)
