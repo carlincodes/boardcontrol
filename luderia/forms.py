@@ -57,3 +57,29 @@ class EmprestimoForm(forms.ModelForm):
         self.fields["sessao"].queryset = Sessao.objects.filter(
             encerrada_em__isnull=True
         ).select_related("mesa")
+
+
+class DevolucaoForm(forms.Form):
+    emprestimo = forms.ModelChoiceField(
+        queryset=Emprestimo.objects.none(),
+        label="Jogo emprestado",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["emprestimo"].queryset = Emprestimo.objects.filter(
+            devolvido_em__isnull=True
+        ).select_related("jogo", "sessao__mesa")
+
+
+class EncerrarSessaoForm(forms.Form):
+    sessao = forms.ModelChoiceField(
+        queryset=Sessao.objects.none(),
+        label="Sessão",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sessao"].queryset = Sessao.objects.filter(
+            encerrada_em__isnull=True
+        ).select_related("mesa")

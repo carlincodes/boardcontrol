@@ -1,6 +1,5 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
-from django.utils import timezone
 
 from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
@@ -49,10 +48,12 @@ class EmprestimoTests(TestCase):
 
     def test_devolucao_libera_copia(self):
         emprestimo = self._emprestar()
-        emprestimo.devolvido_em = timezone.now()
-        emprestimo.save(update_fields=["devolvido_em"])
+        emprestimo.devolver()
+        emprestimo.devolver()
 
         self.jogo.refresh_from_db()
+        emprestimo.refresh_from_db()
+        self.assertIsNotNone(emprestimo.devolvido_em)
         self.assertEqual(self.jogo.copias_disponiveis, 1)
 
     def test_sessao_nao_pode_encerrar_com_jogo_emprestado(self):

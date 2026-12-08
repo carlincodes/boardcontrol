@@ -209,3 +209,8 @@ class Emprestimo(models.Model):
 
         if erros:
             raise ValidationError(erros)
+
+    def devolver(self):
+        if self.devolvido_em is None:
+            self.devolvido_em = timezone.now()
+            self.save(update_fields=["devolvido_em"])

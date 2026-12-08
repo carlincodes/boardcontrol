@@ -1,10 +1,13 @@
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
 from luderia.forms import (
+    DevolucaoForm,
     EmprestimoForm,
+    EncerrarSessaoForm,
     FiltroCatalogoForm,
     JogoForm,
     MesaForm,
@@ -93,3 +96,26 @@ def abrir_sessao(request):
 @_so_monitor
 def emprestar_jogo(request):
     return _salvar_formulario(request, EmprestimoForm, "luderia/emprestar_jogo.html")
+
+
+@_so_monitor
+def devolver_jogo(request):
+    form = DevolucaoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.cleaned_data["emprestimo"].devolver()
+        return redirect("inicio")
+    return render(request, "luderia/devolver_jogo.html", {"form": form})
+
+
+@_so_monitor
+def encerrar_sessao(request):
+    form = EncerrarSessaoForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        sessao = form.cleaned_data["sessao"]
+        try:
+            sessao.encerrar()
+        except ValidationError as erro:
+            form.add_error("sessao", erro)
+        else:
+            return redirect("inicio")
+    return render(request, "luderia/encerrar_sessao.html", {"form": form})
