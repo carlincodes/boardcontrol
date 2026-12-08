@@ -1,22 +1,34 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import Prefetch
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
 from luderia.forms import JogoForm, MesaForm, SessaoForm
-from luderia.models import Jogo, Mesa, Sessao
+from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 
 def inicio(request):
-    abertas = {
-        sessao.mesa_id: sessao
-        for sessao in Sessao.objects.filter(encerrada_em__isnull=True)
-    }
-    mesas = list(Mesa.objects.all())
-    for mesa in mesas:
-        mesa.sessao_aberta = abertas.get(mesa.pk)
+    sessoes_abertas = (
+        Sessao.objects.filter(encerrada_em__isnull=True)
+        .select_related("mesa")
+        .prefetch_related(
+            Prefetch(
+                "emprestimos",
+                queryset=Emprestimo.objects.filter(
+                    devolvido_em__isnull=True
+                ).select_related("jogo"),
+                to_attr="emprestimos_ativos",
+            )
+        )
+    )
+    sessoes_por_mesa = {sessao.mesa_id: sessao for sessao in sessoes_abertas}
+    ocupacao = [
+        {"mesa": mesa, "sessao": sessoes_por_mesa.get(mesa.pk)}
+        for mesa in Mesa.objects.all()
+    ]
     contexto = {
         "jogos": Jogo.objects.all(),
-        "mesas": mesas,
+        "ocupacao": ocupacao,
     }
     return render(request, "luderia/inicio.html", contexto)
 

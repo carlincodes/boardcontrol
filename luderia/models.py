@@ -4,7 +4,7 @@ from django.utils import timezone
 
 
 class Jogo(models.Model):
-    """Título do acervo. O empréstimo ainda não existe neste corte."""
+    """Título do acervo da luderia."""
 
     nome = models.CharField("nome", max_length=120)
     minimo_jogadores = models.PositiveIntegerField("mínimo de jogadores")
@@ -33,6 +33,13 @@ class Jogo(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def copias_disponiveis(self):
+        if self.em_manutencao:
+            return 0
+        emprestadas = self.emprestimos.filter(devolvido_em__isnull=True).count()
+        return max(0, self.quantidade_copias - emprestadas)
 
     def clean(self):
         erros = {}
@@ -143,5 +150,60 @@ class Sessao(models.Model):
 
     def encerrar(self):
         if self.encerrada_em is None:
+            if self.emprestimos.filter(devolvido_em__isnull=True).exists():
+                raise ValidationError("Devolva os jogos antes de encerrar a sessão.")
             self.encerrada_em = timezone.now()
             self.save(update_fields=["encerrada_em"])
+
+
+class Emprestimo(models.Model):
+    """Uma cópia de jogo emprestada durante uma sessão."""
+
+    sessao = models.ForeignKey(
+        Sessao,
+        on_delete=models.PROTECT,
+        related_name="emprestimos",
+        verbose_name="sessão",
+    )
+    jogo = models.ForeignKey(
+        Jogo,
+        on_delete=models.PROTECT,
+        related_name="emprestimos",
+        verbose_name="jogo",
+    )
+    emprestado_em = models.DateTimeField("emprestado em", auto_now_add=True)
+    devolvido_em = models.DateTimeField("devolvido em", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-emprestado_em"]
+        verbose_name = "empréstimo"
+        verbose_name_plural = "empréstimos"
+
+    def __str__(self):
+        return f"{self.jogo.nome} — Mesa {self.sessao.mesa.numero}"
+
+    def clean(self):
+        if self.devolvido_em is not None or not self.jogo_id:
+            return
+
+        erros = {}
+        jogo = self.jogo
+
+        if jogo.em_manutencao:
+            erros["jogo"] = "Este jogo está incompleto ou em manutenção."
+        else:
+            emprestimos_ativos = jogo.emprestimos.filter(
+                devolvido_em__isnull=True
+            ).exclude(pk=self.pk)
+            if emprestimos_ativos.count() >= jogo.quantidade_copias:
+                erros["jogo"] = "Não há cópias disponíveis deste jogo."
+
+        if self.sessao_id:
+            if self.sessao.encerrada_em is not None:
+                erros["sessao"] = "A sessão já foi encerrada."
+            quantidade = self.sessao.quantidade_pessoas
+            if quantidade < jogo.minimo_jogadores or quantidade > jogo.maximo_jogadores:
+                erros.setdefault("jogo", "O jogo não é compatível com o tamanho do grupo.")
+
+        if erros:
+            raise ValidationError(erros)

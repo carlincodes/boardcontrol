@@ -4,8 +4,7 @@
 
 {% block content %}
 <p class="nota">
-  O monitor abre a sessão de uma mesa pela tela Abrir sessão.
-  O empréstimo do jogo ainda não está no sistema.
+  O monitor cadastra jogos e mesas e abre sessões pelas telas acima.
 </p>
 
 <section>
@@ -14,7 +13,7 @@
     {% for jogo in jogos %}
       <li>
         {{ jogo.nome }} — {{ jogo.minimo_jogadores }} a {{ jogo.maximo_jogadores }} jogadores,
-        {{ jogo.quantidade_copias }} cópia{{ jogo.quantidade_copias|pluralize:"s" }},
+        {{ jogo.copias_disponiveis }} de {{ jogo.quantidade_copias }} cópias disponíveis,
         idade {{ jogo.idade_minima }}+
         {% if jogo.em_manutencao %}(em manutenção){% endif %}
       </li>
@@ -25,13 +24,20 @@
 </section>
 
 <section>
-  <h2>Mesas do salão</h2>
+  <h2>Ocupação do salão</h2>
   <ul>
-    {% for mesa in mesas %}
+    {% for linha in ocupacao %}
       <li>
-        Mesa {{ mesa.numero }} — {{ mesa.capacidade }} cadeira{{ mesa.capacidade|pluralize:"s" }} —
-        {% if mesa.sessao_aberta %}
-          ocupada por {{ mesa.sessao_aberta.responsavel }}
+        Mesa {{ linha.mesa.numero }} — {{ linha.mesa.capacidade }} cadeira{{ linha.mesa.capacidade|pluralize:"s" }}:
+        {% if linha.sessao %}
+          ocupada por {{ linha.sessao.responsavel }} ({{ linha.sessao.quantidade_pessoas }} pessoas)
+          <ul>
+            {% for emprestimo in linha.sessao.emprestimos_ativos %}
+              <li>{{ emprestimo.jogo.nome }}</li>
+            {% empty %}
+              <li>Nenhum jogo em uso.</li>
+            {% endfor %}
+          </ul>
         {% else %}
           livre
         {% endif %}

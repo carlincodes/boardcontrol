@@ -2,6 +2,8 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
+from luderia.models import Emprestimo, Jogo, Mesa, Sessao
+
 
 class PaginaInicialTests(TestCase):
     def test_avisa_quando_ainda_nao_ha_cadastro(self):
@@ -19,3 +21,25 @@ class PaginaInicialTests(TestCase):
         self.assertContains(resposta, "em manutenção")
         self.assertContains(resposta, "Mesa 3")
         self.assertContains(resposta, "2 cadeiras")
+
+    def test_mostra_ocupacao_e_jogos_em_uso(self):
+        call_command("preparar_dados")
+        mesa = Mesa.objects.get(numero=1)
+        sessao = Sessao.objects.create(
+            mesa=mesa,
+            responsavel="Ana",
+            quantidade_pessoas=3,
+        )
+        emprestimo = Emprestimo(
+            sessao=sessao,
+            jogo=Jogo.objects.get(nome="Catan"),
+        )
+        emprestimo.full_clean()
+        emprestimo.save()
+
+        resposta = self.client.get(reverse("inicio"))
+
+        self.assertContains(resposta, "ocupada por Ana")
+        self.assertContains(resposta, "livre")
+        self.assertContains(resposta, "Catan")
+        self.assertContains(resposta, "1 de 2 cópias disponíveis")
