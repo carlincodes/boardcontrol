@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Novo jogo — BoardControl{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Cadastrar jogo</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% for campo in form %}
+      <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+      {% for erro in campo.errors %}
+        <p class="erro">{{ erro }}</p>
+      {% endfor %}
+    {% endfor %}
+    <button type="submit">Cadastrar jogo</button>
+  </form>
+</section>
+{% endblock %}

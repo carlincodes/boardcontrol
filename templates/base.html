@@ -46,12 +46,41 @@
     ul { margin: 0; padding-left: 1.1rem; }
     li { margin: 0.35rem 0; }
     .nota { color: #57534e; }
+    nav { margin-top: 0.8rem; }
+    nav a { margin-right: 1rem; }
+    label { display: block; margin: 0.7rem 0 0.2rem; font-family: "Segoe UI", sans-serif; }
+    input, button { font: inherit; }
+    input[type="text"], input[type="number"], input[type="password"] {
+      display: block;
+      width: 100%;
+      max-width: 22rem;
+      box-sizing: border-box;
+      padding: 0.35rem 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    button {
+      display: block;
+      margin-top: 1rem;
+      background: var(--felt);
+      color: #f6f1e7;
+      border: 0;
+      border-radius: 4px;
+      padding: 0.45rem 0.8rem;
+      cursor: pointer;
+    }
+    .erro { color: #9f1239; font-family: "Segoe UI", sans-serif; }
   </style>
 </head>
 <body>
   <header>
     <h1>BoardControl</h1>
     <p>Ocupação das mesas e empréstimo do acervo da luderia.</p>
+    <nav>
+      <a href="{% url 'inicio' %}">Salão</a>
+      <a href="{% url 'cadastrar_jogo' %}">Novo jogo</a>
+      <a href="{% url 'cadastrar_mesa' %}">Nova mesa</a>
+    </nav>
   </header>
   <main>
     {% block content %}{% endblock %}

@@ -121,10 +121,15 @@ class Sessao(models.Model):
         erros = {}
         if self.quantidade_pessoas < 1:
             erros["quantidade_pessoas"] = "O grupo precisa ter ao menos uma pessoa."
-        elif self.mesa_id and self.quantidade_pessoas > self.mesa.capacidade:
-            erros["quantidade_pessoas"] = (
-                "A quantidade de pessoas excede a capacidade da mesa."
-            )
+        else:
+            try:
+                mesa = self.mesa
+            except Mesa.DoesNotExist:
+                mesa = None
+            if mesa is not None and self.quantidade_pessoas > mesa.capacidade:
+                erros["quantidade_pessoas"] = (
+                    "A quantidade de pessoas excede a capacidade da mesa."
+                )
         if erros:
             raise ValidationError(erros)
 
