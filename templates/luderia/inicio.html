@@ -40,8 +40,9 @@
   </ul>
 </section>
 
-<section>
+<section id="ocupacao-salao" aria-live="polite">
   <h2>Ocupação do salão</h2>
+  <p class="nota">Atualizada automaticamente a cada 10 segundos.</p>
   <ul>
     {% for linha in ocupacao %}
       <li>
@@ -64,4 +65,20 @@
     {% endfor %}
   </ul>
 </section>
+
+<script>
+  async function atualizarOcupacao() {
+    const resposta = await fetch(window.location.href, { cache: "no-store" });
+    if (!resposta.ok) return;
+
+    const pagina = new DOMParser().parseFromString(await resposta.text(), "text/html");
+    const ocupacaoAtualizada = pagina.querySelector("#ocupacao-salao");
+    const ocupacaoAtual = document.querySelector("#ocupacao-salao");
+    if (ocupacaoAtualizada && ocupacaoAtual) {
+      ocupacaoAtual.innerHTML = ocupacaoAtualizada.innerHTML;
+    }
+  }
+
+  window.setInterval(atualizarOcupacao, 10000);
+</script>
 {% endblock %}
