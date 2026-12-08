@@ -1,6 +1,6 @@
 from django import forms
 
-from luderia.models import Jogo, Mesa
+from luderia.models import Jogo, Mesa, Sessao
 
 
 class JogoForm(forms.ModelForm):
@@ -20,3 +20,9 @@ class MesaForm(forms.ModelForm):
     class Meta:
         model = Mesa
         fields = ("numero", "capacidade")
+
+
+class SessaoForm(forms.ModelForm):
+    class Meta:
+        model = Sessao
+        fields = ("mesa", "responsavel", "quantidade_pessoas")

@@ -4,8 +4,8 @@
 
 {% block content %}
 <p class="nota">
-  O monitor cadastra jogos e mesas pelas telas Novo jogo e Nova mesa.
-  A sessão já recusa grupo maior que a mesa, mas ainda não tem tela própria.
+  O monitor abre a sessão de uma mesa pela tela Abrir sessão.
+  O empréstimo do jogo ainda não está no sistema.
 </p>
 
 <section>
@@ -28,7 +28,14 @@
   <h2>Mesas do salão</h2>
   <ul>
     {% for mesa in mesas %}
-      <li>Mesa {{ mesa.numero }} — {{ mesa.capacidade }} cadeira{{ mesa.capacidade|pluralize:"s" }}</li>
+      <li>
+        Mesa {{ mesa.numero }} — {{ mesa.capacidade }} cadeira{{ mesa.capacidade|pluralize:"s" }} —
+        {% if mesa.sessao_aberta %}
+          ocupada por {{ mesa.sessao_aberta.responsavel }}
+        {% else %}
+          livre
+        {% endif %}
+      </li>
     {% empty %}
       <li>Nenhuma mesa cadastrada.</li>
     {% endfor %}

@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView
 from django.urls import path
 
-from luderia.views import cadastrar_jogo, cadastrar_mesa, inicio
+from luderia.views import abrir_sessao, cadastrar_jogo, cadastrar_mesa, inicio
 
 urlpatterns = [
     path("", inicio, name="inicio"),
@@ -12,4 +12,5 @@ urlpatterns = [
     ),
     path("jogos/novo/", cadastrar_jogo, name="cadastrar_jogo"),
     path("mesas/nova/", cadastrar_mesa, name="cadastrar_mesa"),
+    path("sessoes/nova/", abrir_sessao, name="abrir_sessao"),
 ]

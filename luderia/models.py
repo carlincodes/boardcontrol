@@ -130,8 +130,16 @@ class Sessao(models.Model):
                 erros["quantidade_pessoas"] = (
                     "A quantidade de pessoas excede a capacidade da mesa."
                 )
+            if mesa is not None and mesa.pk and self._mesa_ja_ocupada(mesa):
+                erros["mesa"] = "Esta mesa já está ocupada."
         if erros:
             raise ValidationError(erros)
+
+    def _mesa_ja_ocupada(self, mesa):
+        abertas = Sessao.objects.filter(mesa=mesa, encerrada_em__isnull=True)
+        if self.pk:
+            abertas = abertas.exclude(pk=self.pk)
+        return abertas.exists()
 
     def encerrar(self):
         if self.encerrada_em is None:

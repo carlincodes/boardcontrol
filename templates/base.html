@@ -50,7 +50,7 @@
     nav a { margin-right: 1rem; }
     label { display: block; margin: 0.7rem 0 0.2rem; font-family: "Segoe UI", sans-serif; }
     input, button { font: inherit; }
-    input[type="text"], input[type="number"], input[type="password"] {
+    input[type="text"], input[type="number"], input[type="password"], select {
       display: block;
       width: 100%;
       max-width: 22rem;
@@ -80,6 +80,7 @@
       <a href="{% url 'inicio' %}">Salão</a>
       <a href="{% url 'cadastrar_jogo' %}">Novo jogo</a>
       <a href="{% url 'cadastrar_mesa' %}">Nova mesa</a>
+      <a href="{% url 'abrir_sessao' %}">Abrir sessão</a>
     </nav>
   </header>
   <main>

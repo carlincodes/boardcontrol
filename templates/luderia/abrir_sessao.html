@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Abrir sessão — BoardControl{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Abrir sessão</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% for campo in form %}
+      <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+      {% for erro in campo.errors %}
+        <p class="erro">{{ erro }}</p>
+      {% endfor %}
+    {% endfor %}
+    <button type="submit">Abrir sessão</button>
+  </form>
+</section>
+{% endblock %}
