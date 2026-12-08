@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Group, User
 from django.core.management.base import BaseCommand
 
-from luderia.models import Jogo, Mesa
+from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 JOGOS = (
     {
@@ -69,6 +69,7 @@ class Command(BaseCommand):
                 numero=dados["numero"],
                 defaults={"capacidade": dados["capacidade"]},
             )
+        self._cenario_do_dia()
         self.stdout.write(self.style.SUCCESS("Dados iniciais do BoardControl prontos."))
 
     def _usuario(self, username, senha, *, staff):
@@ -79,3 +80,19 @@ class Command(BaseCommand):
         usuario.set_password(senha)
         usuario.save()
         return usuario
+
+    def _cenario_do_dia(self):
+        if Sessao.objects.filter(responsavel="Lia").exists():
+            return
+        sessao = Sessao.objects.create(
+            mesa=Mesa.objects.get(numero=2),
+            responsavel="Lia",
+            quantidade_pessoas=4,
+        )
+        for nome in ("Catan", "Catan", "Dixit"):
+            emprestimo = Emprestimo(sessao=sessao, jogo=Jogo.objects.get(nome=nome))
+            emprestimo.full_clean()
+            emprestimo.save()
+        for emprestimo in sessao.emprestimos.all():
+            emprestimo.devolver()
+        sessao.encerrar()

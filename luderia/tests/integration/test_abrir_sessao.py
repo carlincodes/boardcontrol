@@ -8,6 +8,7 @@ from luderia.models import Mesa, Sessao
 class AbrirSessaoTests(TestCase):
     def setUp(self):
         call_command("preparar_dados")
+        self.sessoes_iniciais = Sessao.objects.count()
 
     def test_monitor_abre_sessao_e_a_mesa_fica_ocupada(self):
         self.client.login(username="monitor", password="monitor123")
@@ -33,7 +34,7 @@ class AbrirSessaoTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "já está ocupada")
-        self.assertEqual(Sessao.objects.count(), 1)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais + 1)
 
     def test_recusa_grupo_maior_que_a_mesa_sem_gravar(self):
         self.client.login(username="monitor", password="monitor123")
@@ -45,7 +46,7 @@ class AbrirSessaoTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "excede a capacidade")
-        self.assertEqual(Sessao.objects.count(), 0)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais)
 
     def test_jogador_nao_abre_sessao(self):
         self.client.login(username="jogador", password="jogador123")
@@ -56,7 +57,7 @@ class AbrirSessaoTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 403)
-        self.assertEqual(Sessao.objects.count(), 0)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais)
 
     def test_anonimo_e_enviado_ao_login(self):
         mesa = Mesa.objects.get(numero=1)
@@ -66,4 +67,4 @@ class AbrirSessaoTests(TestCase):
         )
 
         self.assertRedirects(resposta, "/entrar/?next=/sessoes/nova/")
-        self.assertEqual(Sessao.objects.count(), 0)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais)

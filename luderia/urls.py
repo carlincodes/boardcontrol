@@ -9,6 +9,7 @@ from luderia.views import (
     emprestar_jogo,
     encerrar_sessao,
     inicio,
+    ranking,
 )
 
 urlpatterns = [
@@ -24,4 +25,5 @@ urlpatterns = [
     path("emprestimos/novo/", emprestar_jogo, name="emprestar_jogo"),
     path("emprestimos/devolver/", devolver_jogo, name="devolver_jogo"),
     path("sessoes/encerrar/", encerrar_sessao, name="encerrar_sessao"),
+    path("ranking/", ranking, name="ranking"),
 ]

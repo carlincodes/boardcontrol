@@ -14,6 +14,7 @@ from luderia.forms import (
     SessaoForm,
 )
 from luderia.models import Emprestimo, Jogo, Mesa, Sessao
+from luderia.ranking import jogos_mais_emprestados, total_sessoes_do_dia
 
 
 def inicio(request):
@@ -119,3 +120,12 @@ def encerrar_sessao(request):
         else:
             return redirect("inicio")
     return render(request, "luderia/encerrar_sessao.html", {"form": form})
+
+
+@_so_monitor
+def ranking(request):
+    contexto = {
+        "jogos": jogos_mais_emprestados(),
+        "total_sessoes": total_sessoes_do_dia(),
+    }
+    return render(request, "luderia/ranking.html", contexto)

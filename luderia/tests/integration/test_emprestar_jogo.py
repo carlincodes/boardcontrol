@@ -13,6 +13,7 @@ class EmprestarJogoTests(TestCase):
             responsavel="Ana",
             quantidade_pessoas=3,
         )
+        self.emprestimos_iniciais = Emprestimo.objects.count()
 
     def test_monitor_empresta_e_o_salao_mostra_o_jogo(self):
         self.client.login(username="monitor", password="monitor123")
@@ -40,7 +41,7 @@ class EmprestarJogoTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "em manutenção")
-        self.assertEqual(Emprestimo.objects.count(), 0)
+        self.assertEqual(Emprestimo.objects.count(), self.emprestimos_iniciais)
 
     def test_recusa_quando_nao_ha_copia_livre(self):
         self.client.login(username="monitor", password="monitor123")
@@ -56,7 +57,7 @@ class EmprestarJogoTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Não há cópias disponíveis")
-        self.assertEqual(Emprestimo.objects.count(), 1)
+        self.assertEqual(Emprestimo.objects.count(), self.emprestimos_iniciais + 1)
 
     def test_recusa_jogo_incompativel_com_o_grupo(self):
         self.client.login(username="monitor", password="monitor123")
@@ -68,7 +69,7 @@ class EmprestarJogoTests(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "não é compatível")
-        self.assertEqual(Emprestimo.objects.count(), 0)
+        self.assertEqual(Emprestimo.objects.count(), self.emprestimos_iniciais)
 
     def test_jogador_nao_empresta(self):
         self.client.login(username="jogador", password="jogador123")
@@ -79,7 +80,7 @@ class EmprestarJogoTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 403)
-        self.assertEqual(Emprestimo.objects.count(), 0)
+        self.assertEqual(Emprestimo.objects.count(), self.emprestimos_iniciais)
 
     def test_anonimo_e_enviado_ao_login(self):
         catan = Jogo.objects.get(nome="Catan")
@@ -89,4 +90,4 @@ class EmprestarJogoTests(TestCase):
         )
 
         self.assertRedirects(resposta, "/entrar/?next=/emprestimos/novo/")
-        self.assertEqual(Emprestimo.objects.count(), 0)
+        self.assertEqual(Emprestimo.objects.count(), self.emprestimos_iniciais)

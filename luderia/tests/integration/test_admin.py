@@ -7,6 +7,7 @@ from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 class AdminPorPapelTests(TestCase):
     def setUp(self):
         call_command("preparar_dados")
+        self.sessoes_iniciais = Sessao.objects.count()
 
     def test_monitor_abre_a_lista_de_jogos(self):
         self.assertTrue(self.client.login(username="monitor", password="monitor123"))
@@ -36,7 +37,7 @@ class AdminPorPapelTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 302)
-        self.assertEqual(Sessao.objects.count(), 1)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais + 1)
 
     def test_admin_recusa_sessao_acima_da_capacidade(self):
         self.assertTrue(self.client.login(username="monitor", password="monitor123"))
@@ -52,7 +53,7 @@ class AdminPorPapelTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(Sessao.objects.count(), 0)
+        self.assertEqual(Sessao.objects.count(), self.sessoes_iniciais)
 
     def test_monitor_encerra_sessao_pelo_admin(self):
         self.assertTrue(self.client.login(username="monitor", password="monitor123"))

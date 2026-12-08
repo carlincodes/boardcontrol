@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
 
-from luderia.models import Jogo, Mesa
+from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 
 class PrepararDadosTests(TestCase):
@@ -13,6 +13,9 @@ class PrepararDadosTests(TestCase):
         self.assertEqual(User.objects.filter(username="monitor").count(), 1)
         self.assertEqual(Jogo.objects.count(), 4)
         self.assertEqual(Mesa.objects.count(), 3)
+        self.assertEqual(Sessao.objects.filter(responsavel="Lia").count(), 1)
+        self.assertEqual(Emprestimo.objects.count(), 3)
+        self.assertIsNotNone(Sessao.objects.get(responsavel="Lia").encerrada_em)
 
         monitor = User.objects.get(username="monitor")
         jogador = User.objects.get(username="jogador")

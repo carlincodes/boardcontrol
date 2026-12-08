@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Ranking — BoardControl{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Sessões de hoje</h2>
+  {% if total_sessoes == 1 %}
+    <p>1 sessão realizada hoje.</p>
+  {% else %}
+    <p>{{ total_sessoes }} sessões realizadas hoje.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Jogos mais emprestados</h2>
+  <ol>
+    {% for jogo in jogos %}
+      <li>
+        {{ jogo.nome }} — {{ jogo.vezes_emprestado }}
+        empréstimo{{ jogo.vezes_emprestado|pluralize:"s" }}
+      </li>
+    {% empty %}
+      <li>Nenhum empréstimo registrado.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
