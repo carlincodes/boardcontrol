@@ -1,6 +1,6 @@
 from django import forms
 
-from luderia.models import Jogo, Mesa, Sessao
+from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 
 class FiltroCatalogoForm(forms.Form):
@@ -45,3 +45,15 @@ class SessaoForm(forms.ModelForm):
     class Meta:
         model = Sessao
         fields = ("mesa", "responsavel", "quantidade_pessoas")
+
+
+class EmprestimoForm(forms.ModelForm):
+    class Meta:
+        model = Emprestimo
+        fields = ("sessao", "jogo")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sessao"].queryset = Sessao.objects.filter(
+            encerrada_em__isnull=True
+        ).select_related("mesa")

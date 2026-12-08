@@ -3,7 +3,13 @@ from django.db.models import Prefetch
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
-from luderia.forms import FiltroCatalogoForm, JogoForm, MesaForm, SessaoForm
+from luderia.forms import (
+    EmprestimoForm,
+    FiltroCatalogoForm,
+    JogoForm,
+    MesaForm,
+    SessaoForm,
+)
 from luderia.models import Emprestimo, Jogo, Mesa, Sessao
 
 
@@ -82,3 +88,8 @@ def cadastrar_mesa(request):
 @_so_monitor
 def abrir_sessao(request):
     return _salvar_formulario(request, SessaoForm, "luderia/abrir_sessao.html")
+
+
+@_so_monitor
+def emprestar_jogo(request):
+    return _salvar_formulario(request, EmprestimoForm, "luderia/emprestar_jogo.html")

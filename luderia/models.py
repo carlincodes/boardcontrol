@@ -203,7 +203,9 @@ class Emprestimo(models.Model):
                 erros["sessao"] = "A sessão já foi encerrada."
             quantidade = self.sessao.quantidade_pessoas
             if quantidade < jogo.minimo_jogadores or quantidade > jogo.maximo_jogadores:
-                erros.setdefault("jogo", "O jogo não é compatível com o tamanho do grupo.")
+                erros.setdefault(
+                    "jogo", "O jogo não é compatível com o tamanho do grupo."
+                )
 
         if erros:
             raise ValidationError(erros)
