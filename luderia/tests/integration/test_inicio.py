@@ -18,7 +18,7 @@ class PaginaInicialTests(TestCase):
         resposta = self.client.get(reverse("inicio"))
         self.assertContains(resposta, "Catan")
         self.assertContains(resposta, "Carcassonne")
-        self.assertContains(resposta, "em manutenção")
+        self.assertNotContains(resposta, "em manutenção")
         self.assertContains(resposta, "Mesa 3")
         self.assertContains(resposta, "2 cadeiras")
 
@@ -54,11 +54,14 @@ class PaginaInicialTests(TestCase):
 
         self.assertContains(resposta, "Catan")
         self.assertContains(resposta, "Dixit")
+        self.assertContains(resposta, "Carcassonne")
         self.assertNotContains(resposta, "Xadrez")
-        self.assertNotContains(resposta, "Carcassonne")
 
     def test_filtra_jogos_sem_copias_disponiveis(self):
         call_command("preparar_dados")
+        carcassonne = Jogo.objects.get(nome="Carcassonne")
+        carcassonne.em_manutencao = True
+        carcassonne.save(update_fields=["em_manutencao"])
 
         resposta = self.client.get(
             reverse("inicio"),

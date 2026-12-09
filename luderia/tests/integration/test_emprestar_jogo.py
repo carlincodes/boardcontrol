@@ -34,6 +34,8 @@ class EmprestarJogoTests(TestCase):
     def test_recusa_jogo_em_manutencao_sem_gravar(self):
         self.client.login(username="monitor", password="monitor123")
         carcassonne = Jogo.objects.get(nome="Carcassonne")
+        carcassonne.em_manutencao = True
+        carcassonne.save(update_fields=["em_manutencao"])
         resposta = self.client.post(
             reverse("emprestar_jogo"),
             {"sessao": self.sessao.pk, "jogo": carcassonne.pk},

@@ -1,4 +1,4 @@
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from luderia.views import (
@@ -19,6 +19,7 @@ urlpatterns = [
         LoginView.as_view(template_name="luderia/entrar.html"),
         name="entrar",
     ),
+    path("sair/", LogoutView.as_view(), name="sair"),
     path("jogos/novo/", cadastrar_jogo, name="cadastrar_jogo"),
     path("mesas/nova/", cadastrar_mesa, name="cadastrar_mesa"),
     path("sessoes/nova/", abrir_sessao, name="abrir_sessao"),

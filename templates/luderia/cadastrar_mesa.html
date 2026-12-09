@@ -5,6 +5,7 @@
 {% block content %}
 <section>
   <h2>Cadastrar mesa</h2>
+  <p class="lead">Cada mesa tem um número e um limite de cadeiras.</p>
   <form method="post">
     {% csrf_token %}
     {% for campo in form %}

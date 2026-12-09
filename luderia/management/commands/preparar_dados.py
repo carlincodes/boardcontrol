@@ -34,7 +34,7 @@ JOGOS = (
         "maximo_jogadores": 5,
         "idade_minima": 7,
         "quantidade_copias": 1,
-        "em_manutencao": True,
+        "em_manutencao": False,
     },
 )
 

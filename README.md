@@ -39,7 +39,7 @@ uv run manage.py runserver
 
 ## Dados iniciais
 
-Jogos: Catan (3–4, 2 cópias), Dixit (3–6, 1 cópia), Xadrez (2–2, 3 cópias) e Carcassonne (2–5, 1 cópia, em manutenção). Mesas 1, 2 e 3 com 4, 6 e 2 lugares. Uma sessão de hoje, já encerrada, da responsável Lia na mesa 2, com dois empréstimos de Catan e um de Dixit já devolvidos. O ranking abre com esses números.
+Jogos: Catan (3–4, 2 cópias), Dixit (3–6, 1 cópia), Xadrez (2–2, 3 cópias) e Carcassonne (2–5, 1 cópia). Nenhum começa em manutenção. Mesas 1, 2 e 3 com 4, 6 e 2 lugares. Uma sessão de hoje, já encerrada, da responsável Lia na mesa 2, com dois empréstimos de Catan e um de Dixit já devolvidos. O ranking abre com esses números.
 
 ## O que o sistema faz
 
@@ -55,7 +55,7 @@ A sessão só encerra depois que todos os jogos daquela sessão foram devolvidos
 
 1. Filtrar o salão por número de pessoas e por disponibilidade.
 2. Abrir uma sessão e ver a mesa ocupada; tentar ocupar a mesma mesa de novo.
-3. Emprestar Carcassonne (manutenção) e um jogo cujo grupo não cabe.
+3. Marcar um jogo como em manutenção e tentar emprestá-lo; emprestar um jogo cujo grupo não cabe.
 4. Ver as cópias ao vivo no salão, devolver e encerrar.
 5. Abrir o ranking: Catan à frente de Dixit e uma sessão realizada hoje.
 

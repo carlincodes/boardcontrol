@@ -5,6 +5,7 @@
 {% block content %}
 <section>
   <h2>Encerrar sessão</h2>
+  <p class="lead">A mesa só fica livre depois que todos os jogos voltaram.</p>
   <form method="post">
     {% csrf_token %}
     {% for campo in form %}

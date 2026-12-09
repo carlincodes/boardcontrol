@@ -5,6 +5,7 @@
 {% block content %}
 <section>
   <h2>Entrar</h2>
+  <p class="lead">Use a conta do monitor para operar o salão, ou a do jogador para consultar.</p>
   <form method="post">
     {% csrf_token %}
     {% for campo in form %}

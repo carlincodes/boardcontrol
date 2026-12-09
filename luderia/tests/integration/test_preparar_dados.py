@@ -27,4 +27,4 @@ class PrepararDadosTests(TestCase):
         self.assertFalse(jogador.is_superuser)
         self.assertTrue(jogador.check_password("jogador123"))
         self.assertTrue(jogador.groups.filter(name="Jogador").exists())
-        self.assertTrue(Jogo.objects.get(nome="Carcassonne").em_manutencao)
+        self.assertFalse(Jogo.objects.get(nome="Carcassonne").em_manutencao)

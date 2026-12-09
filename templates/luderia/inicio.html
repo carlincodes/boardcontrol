@@ -26,13 +26,14 @@
 
 <section>
   <h2>Jogos do acervo</h2>
-  <ul>
+  <ul class="catalogo">
     {% for jogo in jogos %}
-      <li>
-        {{ jogo.nome }} — {{ jogo.minimo_jogadores }} a {{ jogo.maximo_jogadores }} jogadores,
+      <li class="ficha{% if jogo.em_manutencao %} manutencao{% endif %}">
+        <strong>{{ jogo.nome }}</strong>
+        {{ jogo.minimo_jogadores }} a {{ jogo.maximo_jogadores }} jogadores,
         {{ jogo.copias_disponiveis }} de {{ jogo.quantidade_copias }} cópias disponíveis,
         idade {{ jogo.idade_minima }}+
-        {% if jogo.em_manutencao %}(em manutenção){% endif %}
+        {% if jogo.em_manutencao %}<span class="selo">em manutenção</span>{% endif %}
       </li>
     {% empty %}
       <li>Nenhum jogo cadastrado.</li>
@@ -43,10 +44,11 @@
 <section id="ocupacao-salao" aria-live="polite">
   <h2>Ocupação do salão</h2>
   <p class="nota">Atualizada automaticamente a cada 10 segundos.</p>
-  <ul>
+  <ul class="mesas">
     {% for linha in ocupacao %}
-      <li>
-        Mesa {{ linha.mesa.numero }} — {{ linha.mesa.capacidade }} cadeira{{ linha.mesa.capacidade|pluralize:"s" }}:
+      <li class="mesa{% if linha.sessao %} ocupada{% else %} livre{% endif %}">
+        <strong>Mesa {{ linha.mesa.numero }}</strong>
+        {{ linha.mesa.capacidade }} cadeira{{ linha.mesa.capacidade|pluralize:"s" }}:
         {% if linha.sessao %}
           ocupada por {{ linha.sessao.responsavel }} ({{ linha.sessao.quantidade_pessoas }} pessoas)
           <ul>

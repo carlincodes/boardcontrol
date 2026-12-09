@@ -14,10 +14,11 @@
 
 <section>
   <h2>Jogos mais emprestados</h2>
-  <ol>
+  <ol class="ranking">
     {% for jogo in jogos %}
       <li>
-        {{ jogo.nome }} — {{ jogo.vezes_emprestado }}
+        <strong>{{ jogo.nome }}</strong>
+        {{ jogo.vezes_emprestado }}
         empréstimo{{ jogo.vezes_emprestado|pluralize:"s" }}
       </li>
     {% empty %}
