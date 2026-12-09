@@ -7,7 +7,7 @@ Trabalho final de RAD 2026.2. A proposta está no documento da disciplina no Goo
 ## Equipe
 
 - Carlos Silvio Romano da Silva — [carlincodes](https://github.com/carlincodes)
-- Matheus Barbosa Firmino de Souza — usuário do GitHub ainda não informado pelo grupo
+- Matheus Barbosa Firmino de Souza — [themattery](https://github.com/themattery)
 
 ## Como subir
 
@@ -67,10 +67,10 @@ uv run coverage run manage.py test
 uv run coverage report
 ```
 
-Testes de unidade em `luderia/tests/unit` e de integração em `luderia/tests/integration`. O `pyproject.toml` exige no mínimo 95% de cobertura, com a lista de omissão da disciplina. A suíte atual (69 testes) fica em 98%.
+Testes de unidade em `luderia/tests/unit` e de integração em `luderia/tests/integration`. O `pyproject.toml` exige no mínimo 95% de cobertura, com a lista de omissão da disciplina. A suíte atual tem 72 testes e fica em 98% de cobertura.
 
 ## Commits e esteira
 
 Mensagens no padrão Conventional Commits, com os tipos `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` e `revert`. O hook e o GitHub Actions usam `conventional-pre-commit --strict`: um merge commit comum não passa. Em pull request, o script `scripts/validar_commits.sh` olha os commits da branch. Se a mensagem de um commit antigo estiver fora do padrão, use squash ou rebase antes de abrir o PR. O commit `Initial commit`, se ainda existir no histórico remoto, não segue o padrão e precisa ser reescrito ou isolado fora do intervalo que a esteira valida.
 
-A esteira (`.github/workflows/ci.yml`) sincroniza o lock, roda o pre-commit, valida as mensagens e executa os testes com cobertura. Commits assinados e o resultado verde no GitHub dependem do push de cada integrante; isso não foi conferido nesta máquina. Docker também não está instalado aqui, então `docker compose up` não foi executado localmente.
+A esteira (`.github/workflows/ci.yml`) sincroniza o lock, roda o pre-commit, valida as mensagens e executa os testes com cobertura. Consulte o [GitHub Actions](https://github.com/carlincodes/boardcontrol/actions) para ver o resultado das execuções e o histórico do repositório para conferir os selos de assinatura dos commits. O projeto sobe localmente com `docker compose up --build` e fica disponível em `http://localhost:8000`.
